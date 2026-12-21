@@ -264,7 +264,11 @@
             u.hash = `token=${encodeURIComponent(data.token)}`;
             window.location.href = u.toString();
           } else {
-            showError(data.message || 'Invalid credentials. Please try again.');
+            const fallback =
+              response.status === 404 || response.status >= 500
+                ? 'Backend service error. Please verify API deployment and try again.'
+                : 'Invalid credentials. Please try again.';
+            showError(data.message || fallback);
           }
         } catch (error) {
           showError('Network error. Please check your connection.');

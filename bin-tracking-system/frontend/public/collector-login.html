@@ -165,7 +165,11 @@
               window.location.href = '/collector-dashboard.html';
             }, 1000);
           } else {
-            showMessage(data.message || 'Invalid credentials. Please try again.', 'error');
+            const fallback =
+              response.status === 404 || response.status >= 500
+                ? 'Backend service error. Please verify API deployment and try again.'
+                : 'Invalid credentials. Please try again.';
+            showMessage(data.message || fallback, 'error');
           }
         } catch (error) {
             showMessage('Backend not reachable. Confirm the API URL is configured.', 'error');

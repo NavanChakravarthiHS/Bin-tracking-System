@@ -5,14 +5,14 @@ dotenv.config();
 function parseOriginList(value) {
   return String(value || "")
     .split(",")
-    .map((item) => item.trim())
+    .map((item) => item.trim().replace(/\/+$/, ""))
     .filter(Boolean);
 }
 
 export const env = {
   port: process.env.PORT ? Number(process.env.PORT) : 5000,
-  mongoUri: process.env.MONGODB_URI,
-  jwtSecret: process.env.JWT_SECRET,
+  mongoUri: process.env.MONGODB_URI ? process.env.MONGODB_URI.trim() : "",
+  jwtSecret: process.env.JWT_SECRET ? process.env.JWT_SECRET.trim() : "",
   seedDefaultAdmin: String(process.env.SEED_DEFAULT_ADMIN || "").toLowerCase() === "true",
   textbeeApiKey: process.env.TEXTBEE_API_KEY || "",
   textbeeDeviceId: process.env.TEXTBEE_DEVICE_ID || "",
@@ -27,7 +27,7 @@ export const env = {
     process.env.BLYNK_BIN002_AUTH_TOKEN ||
     "WSb0GD_9dtS8jY6qOYzuNQmgZyPp81K0",
   blynkApiUrl: process.env.BLYNK_API_URL || "https://blynk.cloud/external/api",
-  isVercel: process.env.VERCEL === "1",
+  isVercel: process.env.VERCEL === "1" || Boolean(process.env.VERCEL_ENV),
 };
 
 export function assertRequiredEnv() {

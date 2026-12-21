@@ -191,7 +191,7 @@
             body: JSON.stringify({ name, mobile, password, confirmPassword }),
           });
 
-          const data = await response.json();
+          const data = await response.json().catch(() => ({}));
 
           if (response.ok) {
             showMessage('Signup successful! Redirecting to login...', 'success');
@@ -199,7 +199,11 @@
               window.location.href = '/collector-login.html';
             }, 1500);
           } else {
-            showMessage(data.message || 'Signup failed. Please try again.', 'error');
+            const fallback =
+              response.status === 404 || response.status >= 500
+                ? 'Backend service error. Please verify API deployment and try again.'
+                : 'Signup failed. Please try again.';
+            showMessage(data.message || fallback, 'error');
           }
         } catch (error) {
           showMessage('Network error. Please check your connection.', 'error');

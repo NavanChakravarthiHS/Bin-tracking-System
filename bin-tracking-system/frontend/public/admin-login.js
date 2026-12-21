@@ -84,7 +84,11 @@
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        const msg = data?.message || "Invalid credentials";
+        const fallback =
+          res.status === 404 || res.status >= 500
+            ? "Backend service error. Please verify API deployment and try again."
+            : "Invalid credentials";
+        const msg = data?.message || fallback;
         showAlert(msg === "Invalid credentials" ? "Invalid credentials" : msg, "danger");
         return;
       }
