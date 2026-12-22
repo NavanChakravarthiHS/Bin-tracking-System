@@ -6,22 +6,18 @@ import { seedBins } from "./seed/seedBins.js";
 import { syncAllBins } from "./services/blynkService.js";
 import { runAlertMonitorCycle } from "./services/alertMonitorService.js";
 
-let seedPromise = null;
+let bootPromise;
 
 export async function ensureReady() {
-  assertRequiredEnv();
-  await connectDb();
-
-  if (!seedPromise) {
-    seedPromise = (async () => {
+  if (!bootPromise) {
+    bootPromise = (async () => {
+      assertRequiredEnv();
+      await connectDb();
       if (env.seedDefaultAdmin) await ensureDefaultAdmin();
       await seedBins();
-    })().catch((err) => {
-      seedPromise = null;
-      throw err;
-    });
+    })();
   }
-  await seedPromise;
+  await bootPromise;
 }
 
 const app = createExpressApp({ onReady: ensureReady });
